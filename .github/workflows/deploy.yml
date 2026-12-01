@@ -27,5 +27,8 @@ jobs:
           npx wrangler deploy
 
       - name: Refresh Telegram Webhook
+        if: ${{ secrets.BOT_KEY != '' }}
+        env:
+          BOT_KEY: ${{ secrets.BOT_KEY }}
         run: |
-          curl -X POST "https://api.telegram.org/bot8534227633:AAEqULwA8rypkF-BW87G_9ACmKWNEoGZFI4/setWebhook?url=https://media.sijic13.workers.dev/"
+          curl -sS "https://api.telegram.org/bot${BOT_KEY}/getWebhookInfo" | grep -q '"ok":true'

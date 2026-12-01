@@ -1,8 +1,6 @@
 pyTelegramBotAPI==4.16.1
 flask
+requests
 supabase
-openpyxl
-pandas
 Pillow
 python-docx
-Pillow==10.3.0

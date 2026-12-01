@@ -1,0 +1,12 @@
+*.apk
+*.log
+*.sql
+bin/
+campot-app/
+.venv/
+tests/
+scratch/
+scripts/
+src/
+_СИНОПСИС_ПАПКИ.md
+**/_СИНОПСИС_ПАПКИ.md
