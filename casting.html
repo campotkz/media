@@ -1064,7 +1064,6 @@
         };
 
         const WEB_FORM_API = "https://script.google.com/macros/s/AKfycbz8G_EgPlaQdnoh1DEgUuLNIYYJrFE6njL5fw6HceD1hE-TKJmitnlNmd3EtQU8pH8/exec";
-        const TG_BOT_TOKEN = "8534227633:AAEqULwA8rypkF-BW87G_9ACmKWNEoGZFI4";
         const TG_STORAGE_CHAT = "-1003893557217";
         const DEFAULT_PROJECTS = [
             { id: 1, name: "Лишние", chat_id: "-1003738942785", thread_id: "", category: "casting|Расул,Эльвира,Султан,Юля,Ринат,Отчим,Бабушка,Полицейский,Главная роль,Роль второго плана,Эпизод,Другое (Массовка)" },
@@ -1438,7 +1437,7 @@
                             };
                         });
                         mg.append("media", JSON.stringify(mediaArr));
-                        await fetch(`https://api.telegram.org/bot${TG_BOT_TOKEN}/sendMediaGroup`, { method: "POST", body: mg });
+                        await fetch(`${VERCEL_URL}/api/casting/tg_proxy/sendMediaGroup`, { method: "POST", body: mg });
                     }
                     if (uploadedVideoFile && uploadedVideoFile.size <= 49 * 1024 * 1024) {
                         document.getElementById('loadingText').textContent = "Загрузка видео-визитки...";
@@ -1446,7 +1445,7 @@
                         vf.append("chat_id", TG_STORAGE_CHAT);
                         vf.append("video", uploadedVideoFile, uploadedVideoFile.name || "casting_video.mp4");
                         vf.append("caption", `🎬 Видео-визитка: ${baseFormData.get('full_name') || ''}`);
-                        const vr = await fetch(`https://api.telegram.org/bot${TG_BOT_TOKEN}/sendVideo`, { method: "POST", body: vf });
+                        const vr = await fetch(`${VERCEL_URL}/api/casting/tg_proxy/sendVideo`, { method: "POST", body: vf });
                         const vj = await vr.json();
                         if (vj && vj.ok && vj.result && vj.result.message_id) {
                             const tgLink = `https://t.me/c/3893557217/${vj.result.message_id}`;

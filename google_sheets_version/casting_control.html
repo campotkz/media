@@ -283,7 +283,7 @@
     const RATINGS_API = "https://script.google.com/macros/s/AKfycbxA3xs799pc5MHjgbVAxXc1uPqLyF9k_XLLUoCfEiLx30OOvqA4xv7SrnQP3OEVF-k/exec";
     const WEB_FORM_API = "https://script.google.com/macros/s/AKfycbz8G_EgPlaQdnoh1DEgUuLNIYYJrFE6njL5fw6HceD1hE-TKJmitnlNmd3EtQU8pH8/exec";
     const FALLBACK_CHAT_ID = "-1003738942785";
-    const BOT_TOKEN = "8534227633:AAEqULwA8rypkF-BW87G_9ACmKWNEoGZFI4";
+    const VERCEL_TG_PROXY = "https://media-seven-eta.vercel.app/api/casting/tg_proxy";
     const CHAT_ID = "-1003842243687";
     const THREAD_ID = 2;
 
@@ -776,7 +776,7 @@
                 fd.append('photo', blob, 'actor.jpg');
                 if (body.caption) fd.append('caption', body.caption);
                 if (body.parse_mode) fd.append('parse_mode', body.parse_mode);
-                let r = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendPhoto`, { method: 'POST', body: fd });
+                let r = await fetch(`${VERCEL_TG_PROXY}/sendPhoto`, { method: 'POST', body: fd });
                 let j = await r.clone().json();
                 if (!j.ok && typeof FALLBACK_CHAT_ID !== 'undefined') {
                     const fd2 = new FormData();
@@ -784,11 +784,11 @@
                     fd2.append('photo', blob, 'actor.jpg');
                     if (body.caption) fd2.append('caption', body.caption);
                     if (body.parse_mode) fd2.append('parse_mode', body.parse_mode);
-                    return fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendPhoto`, { method: 'POST', body: fd2 });
+                    return fetch(`${VERCEL_TG_PROXY}/sendPhoto`, { method: 'POST', body: fd2 });
                 }
                 return r;
             }
-            let r = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/${method}`, {
+            let r = await fetch(`${VERCEL_TG_PROXY}/${method}`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(body)
@@ -797,7 +797,7 @@
             if (!j.ok && (j.description || '').includes('chat not found') && typeof FALLBACK_CHAT_ID !== 'undefined') {
                 const b2 = { ...body, chat_id: FALLBACK_CHAT_ID };
                 delete b2.message_thread_id;
-                return fetch(`https://api.telegram.org/bot${BOT_TOKEN}/${method}`, {
+                return fetch(`${VERCEL_TG_PROXY}/${method}`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify(b2)

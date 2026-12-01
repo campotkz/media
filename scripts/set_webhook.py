@@ -1,11 +1,14 @@
+import os
 import urllib.request
 import json
 
-TOKEN = "8534227633:AAEqULwA8rypkF-BW87G_9ACmKWNEoGZFI4"
+TOKEN = os.environ.get("BOT_KEY", "")
 # Using Vercel as it is currently the working backend with Python
 WEBHOOK_URL = "https://media-seven-eta.vercel.app/api"
 
 def set_webhook():
+    if not TOKEN:
+        raise RuntimeError("BOT_KEY environment variable is required")
     url = f"https://api.telegram.org/bot{TOKEN}/setWebhook?url={WEBHOOK_URL}"
     try:
         with urllib.request.urlopen(url) as response:

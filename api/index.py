@@ -539,6 +539,65 @@ def submit_no_sb():
         print(f"Submit error: {e}")
         return jsonify({'error': str(e)}), 500
 
+ALLOWED_TG_PROXY_METHODS = {"sendMediaGroup", "sendVideo", "sendPhoto", "sendMessage"}
+STATIC_ALLOWED_CHATS = {"-1003893557217", "-1003738942785", "-1003842243687"}
+
+
+def _is_allowed_tg_chat(chat_id: str) -> bool:
+    if not chat_id:
+        return False
+    if chat_id == str(MEDIA_CHANNEL_ID) or chat_id in STATIC_ALLOWED_CHATS:
+        return True
+    if supabase is not None:
+        try:
+            cid_int = int(chat_id)
+            res = supabase.from_("clients").select("id").eq("chat_id", cid_int).limit(1).execute()
+            if res.data:
+                return True
+        except Exception:
+            pass
+    return False
+
+
+@app.route('/api/casting/tg_proxy/<method>', methods=['POST', 'OPTIONS'])
+def tg_proxy(method):
+    if request.method == 'OPTIONS':
+        return ('', 204)
+    if method not in ALLOWED_TG_PROXY_METHODS:
+        return jsonify({'ok': False, 'description': 'Method not allowed'}), 403
+    if not TOKEN:
+        return jsonify({'ok': False, 'description': 'BOT_KEY not configured'}), 500
+
+    is_multipart = bool(request.files or request.form)
+    payload = None
+    if is_multipart:
+        chat_id = str(request.form.get('chat_id') or '').strip()
+    else:
+        payload = request.get_json(silent=True) or {}
+        chat_id = str(payload.get('chat_id') or '').strip()
+
+    if not _is_allowed_tg_chat(chat_id):
+        return jsonify({'ok': False, 'description': 'Forbidden chat_id'}), 403
+
+    tg_url = f"https://api.telegram.org/bot{TOKEN}/{method}"
+    try:
+        if is_multipart:
+            form_data = {k: request.form.get(k) for k in request.form}
+            files_data = []
+            for k in request.files:
+                for f in request.files.getlist(k):
+                    files_data.append((k, (f.filename or k, f.read(), f.mimetype or 'application/octet-stream')))
+            resp = requests.post(tg_url, data=form_data, files=files_data or None, timeout=30)
+        else:
+            resp = requests.post(tg_url, json=payload, timeout=30)
+        try:
+            return jsonify(resp.json()), resp.status_code
+        except Exception:
+            return resp.text, resp.status_code
+    except Exception as e:
+        return jsonify({'ok': False, 'description': str(e)}), 502
+
+
 @app.route('/api/casting/topics', methods=['GET', 'OPTIONS'])
 def get_casting_topics():
     if request.method == 'OPTIONS': return ('', 204)
